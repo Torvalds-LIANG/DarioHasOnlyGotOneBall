@@ -10,8 +10,8 @@
 
 | 版本 | 说明 | 下载 |
 | --- | --- | --- |
-| **伴学版** | 与[超算学习软件](https://torvalds-liang.github.io/WildChickenSuperComputing/)联动。点一下弹出知识卡片，内置 38 个学习节点 / 142 个术语，并按学习进度挑重点复习。 | [DarioBall-Study-v1.0.0.zip](https://github.com/Torvalds-LIANG/DarioHasOnlyGotOneBall/releases/download/v1.0.0/DarioBall-Study-v1.0.0.zip) |
-| **独立版** | 不做任何绑定。点击只有普通互动（扭一下、换表情），没有知识卡片。 | [DarioBall-Solo-v1.0.0.zip](https://github.com/Torvalds-LIANG/DarioHasOnlyGotOneBall/releases/download/v1.0.0/DarioBall-Solo-v1.0.0.zip) |
+| **伴学版** | 与[超算学习软件](https://torvalds-liang.github.io/WildChickenSuperComputing/)联动。点一下弹出知识卡片，内置 38 个学习节点 / 142 个术语，并按学习进度挑重点复习。 | [DarioBall-Study-v1.0.1.zip](https://github.com/Torvalds-LIANG/DarioHasOnlyGotOneBall/releases/download/v1.0.1/DarioBall-Study-v1.0.1.zip) |
+| **独立版** | 不做任何绑定。点击只有普通互动（扭一下、换表情），没有知识卡片。 | [DarioBall-Solo-v1.0.1.zip](https://github.com/Torvalds-LIANG/DarioHasOnlyGotOneBall/releases/download/v1.0.1/DarioBall-Solo-v1.0.1.zip) |
 
 两个版本使用不同的配置目录（`%LOCALAPPDATA%\L2DPet` 与 `%LOCALAPPDATA%\L2DPet-Standalone`），可以同时安装、互不干扰。
 
