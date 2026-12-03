@@ -15,6 +15,17 @@
 
 两个版本使用不同的配置目录（`%LOCALAPPDATA%\L2DPet` 与 `%LOCALAPPDATA%\L2DPet-Standalone`），可以同时安装、互不干扰。
 
+## 下载页
+
+`docs/` 是一个静态页：两只模型实时预览（呼吸 / 摆动），状态与版本分开呈现。
+
+加载上做了几件事：
+
+- 贴图从 PNG 转成 WebP q95（2044KB → 236KB，显示尺寸下 PSNR 54.6 dB，肉眼不可辨）
+- 先渲染第一只模型，第二只在后台排队，首屏不用等两个都解析完
+- 脚本 `defer`，页面结构先出来
+- 移除了页面用不到的模型附属文件（VTS 元数据等）
+
 ## 使用
 
 1. 下载对应的 zip，解压到任意目录（建议非系统盘）。
@@ -38,7 +49,7 @@ docs/                  GitHub Pages 下载页（两只模型的实时预览）
   index.html           页面
   preview.js           预览逻辑：单画布 + 两只模型
   libs/                PIXI / pixi-live2d-display / Cubism Core
-  model/橙色大肥球/     模型文件（纹理为 WebP，2.0MB → 236KB）
+  model/橙色大肥球/     模型文件（纹理 WebP：2044KB → 236KB，整包 2.94MB → 0.70MB）
 ```
 
 桌面端源码不在此仓库中，随发布包分发。
