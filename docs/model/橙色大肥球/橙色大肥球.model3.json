@@ -3,7 +3,7 @@
 	"FileReferences": {
 		"Moc": "橙色大肥球.moc3",
 		"Textures": [
-			"橙色大肥球.2048/texture_00.png"
+			"橙色大肥球.2048/texture_00.webp"
 		],
 		"Physics": "橙色大肥球.physics3.json",
 		"DisplayInfo": "橙色大肥球.cdi3.json"

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>橙色大肥球 · Live2D 桌面宠物</title>
 <meta name="description" content="橙色大肥球 —— 一只会呼吸、会跟着音乐摆动的 Live2D 桌面宠物。伴学版与独立版下载。">
+<link rel="preload" as="fetch" href="model/%E6%A9%99%E8%89%B2%E5%A4%A7%E8%82%A5%E7%90%83/%E6%A9%99%E8%89%B2%E5%A4%A7%E8%82%A5%E7%90%83.model3.json">
+<link rel="preload" as="image" href="model/%E6%A9%99%E8%89%B2%E5%A4%A7%E8%82%A5%E7%90%83/%E6%A9%99%E8%89%B2%E5%A4%A7%E8%82%A5%E7%90%83.2048/texture_00.webp">
 <style>
   :root {
     --bg: #0d0f13;
@@ -23,41 +25,56 @@
 
   .wrap { max-width: 1080px; margin: 0 auto; padding: 56px 20px 72px; }
 
-  header { text-align: center; margin-bottom: 40px; }
+  header { text-align: center; margin-bottom: 34px; }
   .kicker { display: inline-block; font-size: 12px; letter-spacing: .22em; text-transform: uppercase;
     color: var(--orange); border: 1px solid rgba(241,90,37,.4); border-radius: 999px;
     padding: 4px 12px; margin-bottom: 16px; }
   h1 { font-size: 40px; margin: 0 0 12px; letter-spacing: .02em; }
   h1 span { color: var(--orange); }
-  .ver { margin: 14px 0 0; font-size: 12.5px; color: #6f7683; letter-spacing: .04em; }
   .lede { color: var(--dim); font-size: 15px; line-height: 1.8; margin: 0 auto; max-width: 620px; }
+  .ver { margin: 14px 0 0; font-size: 12.5px; color: #6f7683; letter-spacing: .04em; }
 
+  /* ---------- 状态：两个模型并排，和版本无关 ---------- */
   .stage-strip { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 22px;
-    height: 380px; margin: 44px 0 0; }
+    height: 380px; margin: 36px 0 0; }
   @media (max-width: 760px) { .stage-strip { grid-template-columns: 1fr; height: 620px; } }
 
-  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin: 0 0 10px; }
-  @media (max-width: 760px) { .duo { grid-template-columns: 1fr; } }
-
-  .pet-canvas { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 2; }
-
-  .card { background: linear-gradient(180deg, #171a21, #12141a); border: 1px solid var(--line);
-    border-radius: 0 0 18px 18px; border-top: none; overflow: hidden; display: flex; flex-direction: column; }
-  .stage { position: relative; background:
-    radial-gradient(120% 80% at 50% 0%, rgba(241,90,37,.10), transparent 62%), #101218;
-    border: 1px solid var(--line); border-bottom: none; border-radius: 18px 18px 0 0; }
+  .stage { position: relative; overflow: hidden;
+    background: radial-gradient(120% 80% at 50% 0%, rgba(241,90,37,.10), transparent 62%), #101218;
+    border: 1px solid var(--line); border-radius: 18px; }
   .stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 70px;
-    background: linear-gradient(180deg, transparent, rgba(0,0,0,.45)); pointer-events: none; }
+    background: linear-gradient(180deg, transparent, rgba(0,0,0,.42)); pointer-events: none; }
+  .pet-canvas { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 2; }
   .tag { position: absolute; left: 14px; top: 14px; z-index: 3; font-size: 12px; letter-spacing: .12em;
     padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.45); border: 1px solid var(--line); }
   .tag.breath { color: var(--teal); border-color: rgba(114,212,223,.35); }
   .tag.dance { color: var(--orange); border-color: rgba(241,90,37,.4); }
-  .stage-error { color: var(--dim); font-size: 13px; padding: 24px; text-align: center; }
+  .stage-hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    z-index: 1; color: #5d6470; font-size: 13px; letter-spacing: .06em; transition: opacity .4s; }
+  .stage.is-loaded .stage-hint { opacity: 0; }
+  .state-note { text-align: center; color: #78808d; font-size: 13px; margin: 16px 0 0; line-height: 1.7; }
 
-  .body { padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
-  .body h2 { margin: 0; font-size: 18px; }
-  .body p { margin: 0; color: var(--dim); font-size: 13px; line-height: 1.7; }
-  .actions { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+  /* ---------- 版本：独立区块 ---------- */
+  .section-title { display: flex; align-items: center; gap: 14px; margin: 54px 0 20px;
+    font-size: 15px; font-weight: 700; letter-spacing: .16em; color: #c7ccd6; }
+  .section-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 760px) { .duo { grid-template-columns: 1fr; } }
+
+  .card { background: linear-gradient(180deg, #171a21, #12141a); border: 1px solid var(--line);
+    border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+  .body { padding: 22px 20px 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .badge { display: inline-block; align-self: flex-start; font-size: 12px; letter-spacing: .12em;
+    padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); }
+  .badge.study { color: var(--orange); border-color: rgba(241,90,37,.45); }
+  .badge.solo { color: var(--teal); border-color: rgba(114,212,223,.4); }
+  .body h2 { margin: 0; font-size: 19px; }
+  .body p { margin: 0; color: var(--dim); font-size: 13px; line-height: 1.75; }
+  .facts { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+  .facts li { font-size: 12px; color: #aab1bd; border: 1px solid var(--line); border-radius: 8px;
+    padding: 3px 9px; background: #14171d; }
+  .actions { margin-top: auto; padding-top: 6px; display: flex; flex-direction: column; gap: 8px; }
 
   .btn { display: block; text-align: center; padding: 11px 16px; border-radius: 11px; font-size: 14px;
     border: 1px solid var(--line); color: var(--ink); background: #1d212a; transition: .16s; }
@@ -68,11 +85,11 @@
   .btn.teal { border-color: rgba(114,212,223,.45); color: var(--teal); }
   .btn.teal:hover { background: rgba(114,212,223,.1); }
 
-  .meta { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  @media (max-width: 760px) { .meta { grid-template-columns: 1fr; } }
-  .meta div { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: var(--panel); }
-  .meta h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: .1em; color: var(--dim); font-weight: 600; }
-  .meta p { margin: 0; font-size: 13px; line-height: 1.8; color: #c7ccd6; }
+  .meta-grid { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 760px) { .meta-grid { grid-template-columns: 1fr; } }
+  .meta-grid div { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: var(--panel); }
+  .meta-grid h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: .1em; color: var(--dim); font-weight: 600; }
+  .meta-grid p { margin: 0; font-size: 13px; line-height: 1.8; color: #c7ccd6; }
 
   footer { margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--line);
     color: var(--dim); font-size: 12.5px; line-height: 1.9; }
@@ -86,22 +103,34 @@
     <div class="kicker">Live2D Desktop Pet</div>
     <h1>橙色<span>大肥球</span></h1>
     <p class="lede">
-      一只住在桌面上的软体小家伙。待机时会慢慢呼吸，放起音乐就会跟着节拍摆动身体。<br>
-      两个版本，按需要选一个。
+      一只住在桌面上的软体小家伙。待机时慢慢呼吸，放起音乐就跟着节拍摆动身体。<br>
+      下面两种状态，两个版本都会有。
     </p>
-    <p class="ver">v1.0.2 · 修复点击卡顿与"瞬移"</p>
+    <p class="ver">v1.0.2 · 修复点击卡顿与“瞬移”</p>
   </header>
 
   <section class="stage-strip" id="stage-strip">
-    <div class="stage"><span class="tag breath">呼吸 · 待机</span></div>
-    <div class="stage"><span class="tag dance">摆动 · 跳舞</span></div>
+    <div class="stage">
+      <span class="tag breath">呼吸状态 · 待机</span>
+      <span class="stage-hint">模型加载中…</span>
+    </div>
+    <div class="stage">
+      <span class="tag dance">摆动状态 · 跟随音乐</span>
+      <span class="stage-hint">模型加载中…</span>
+    </div>
   </section>
+  <p class="state-note">呼吸与摆动是同一只宠物的两种动作状态，两个版本都具备 —— 版本只决定点击时弹出什么。</p>
 
+  <div class="section-title">选择版本</div>
   <section class="duo">
     <article class="card">
       <div class="body">
-        <h2>伴学版</h2>
-        <p>跟着超算学习软件联动：点一下会弹出一句知识，覆盖 38 个学习节点和 142 个术语，完成度会自动挑重点复习。</p>
+        <span class="badge study">伴学版</span>
+        <h2>跟着学习软件走</h2>
+        <p>点一下弹出一条知识点，按你在超算学习软件里的进度挑：正在学的节点优先，学过的自动变成复习。</p>
+        <ul class="facts">
+          <li>332 条知识</li><li>38 个节点</li><li>142 个术语</li><li>读取学习进度</li>
+        </ul>
         <div class="actions">
           <a class="btn primary" href="https://github.com/Torvalds-LIANG/DarioHasOnlyGotOneBall/releases/download/v1.0.2/DarioBall-Study-v1.0.2.zip">下载伴学版</a>
           <a class="btn teal" href="https://torvalds-liang.github.io/WildChickenSuperComputing/">先去下载超算学习软件</a>
@@ -111,8 +140,12 @@
 
     <article class="card">
       <div class="body">
-        <h2>独立版</h2>
-        <p>不做任何绑定。点一下只有普通互动：扭一下身体、换个表情，没有知识卡片，安静地待在桌面上。</p>
+        <span class="badge solo">独立版</span>
+        <h2>不绑定任何东西</h2>
+        <p>点击只有普通互动：扭一下身体、换个表情，没有知识卡片。适合只想在桌面上养一只会动的宠物。</p>
+        <ul class="facts">
+          <li>无知识库</li><li>点击=扭动</li><li>独立配置</li>
+        </ul>
         <div class="actions">
           <a class="btn primary" href="https://github.com/Torvalds-LIANG/DarioHasOnlyGotOneBall/releases/download/v1.0.2/DarioBall-Solo-v1.0.2.zip">下载独立版</a>
           <a class="btn ghost" href="https://github.com/Torvalds-LIANG/DarioHasOnlyGotOneBall">查看源码</a>
@@ -121,18 +154,18 @@
     </article>
   </section>
 
-  <section class="meta">
+  <section class="meta-grid">
     <div>
       <h3>怎么用</h3>
-      <p>解压后双击 <strong>启动桌宠.bat</strong>。Windows 10 / 11 64 位，免安装，不写注册表。右键宠物有菜单：缩放、置顶、点击穿透、开机自启、跟随音乐。</p>
+      <p>解压后双击 <strong>启动桌宠.bat</strong>。Windows 10 / 11 64 位，免安装，不写注册表。</p>
     </div>
     <div>
-      <h3>两个版本的区别</h3>
-      <p>伴学版内置知识包，点一下弹知识卡片，并读取学习软件的进度挑重点；独立版没有知识包，点击只做普通互动。两者互不影响，可以同时装。</p>
+      <h3>右键菜单</h3>
+      <p>缩放、总在最前、点击穿透、开机自启、蹦迪模式、跟随音乐节拍、音频来源（系统声音 / 麦克风）、摆动幅度。</p>
     </div>
     <div>
-      <h3>跟着音乐动</h3>
-      <p>右键菜单里打开「跟随音乐节拍」，选择系统声音或麦克风。动作由三组弹簧驱动，每个鼓点换一个姿态，不会一直重复同一个动作。</p>
+      <h3>两个版本能共存</h3>
+      <p>伴学版与独立版使用各自的配置目录（<code>L2DPet</code> / <code>L2DPet-Standalone</code>），可以同时安装、互不干扰。</p>
     </div>
   </section>
 
@@ -147,9 +180,9 @@
 
 </div>
 
-<script src="libs/pixi.min.js"></script>
-<script src="libs/live2dcubismcore.min.js"></script>
-<script src="libs/cubism4.min.js"></script>
-<script src="preview.js"></script>
+<script defer src="libs/pixi.min.js"></script>
+<script defer src="libs/live2dcubismcore.min.js"></script>
+<script defer src="libs/cubism4.min.js"></script>
+<script defer src="preview.js"></script>
 </body>
 </html>

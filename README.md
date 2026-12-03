@@ -38,7 +38,7 @@ docs/                  GitHub Pages 下载页（两只模型的实时预览）
   index.html           页面
   preview.js           预览逻辑：单画布 + 两只模型
   libs/                PIXI / pixi-live2d-display / Cubism Core
-  model/橙色大肥球/     模型文件
+  model/橙色大肥球/     模型文件（纹理为 WebP，2.0MB → 236KB）
 ```
 
 桌面端源码不在此仓库中，随发布包分发。

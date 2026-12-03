@@ -3,6 +3,8 @@
  * 一个 WebGL 画布，两只模型并排：左边呼吸（常开待机），右边摆动（跟拍跳舞）。
  * 动作逻辑移植自 https://iamzeneks.github.io/DarioMusicMasturbationCup.github.io/
  * （groove 预设：bounce / sway / squash 三弹簧 + 每拍冲量）
+ *
+ * 加载策略：先让第一只出画面，再在后台加载第二只，首屏不用等两个模型都解析完。
  */
 (function () {
   'use strict';
@@ -20,7 +22,7 @@
     return {
       mode: mode,
       bounce: 0, bounceV: 0, sway: 0, swayV: 0, squash: 0, squashV: 0,
-      headLean: 0, nod: 0, phase: 0, beatAt: 0, index: 0,
+      headLean: 0, nod: 0, beatAt: Math.random() * 500, index: 0,
       breath: Math.random() * 6, breath2: Math.random() * 6
     };
   }
@@ -72,7 +74,7 @@
     st.breath2 += 2 * Math.PI * 0.11 * dt;
   }
 
-  function apply(m, st, cellW, cellH) {
+  function apply(m, st) {
     var core = m.internalModel.coreModel;
     var br = 0.5 + 0.5 * Math.sin(st.breath);
     var br2 = 0.5 + 0.5 * Math.sin(st.breath2 + 1.1);
@@ -101,7 +103,6 @@
                   m.__baseScale * (1 - st.squash * 0.062));
       m.position.y = m.__baseY;
     } else {
-      // 呼吸：整体缩放 + 轻微前后/左右 + 上下起伏
       set('Param', 0);
       set('Param2', bSway * 0.02);
       set('ParamAngleX', bSway * 0.30);
@@ -132,44 +133,44 @@
     app.view.className = 'pet-canvas';
     strip.appendChild(app.view);
 
-    var models = [];
+    var models = [null, null];
     var states = [makeState(BREATH), makeState(DANCE)];
 
     function layout() {
       var stripRect = strip.getBoundingClientRect();
-      var w = strip.clientWidth, h = strip.clientHeight;
-      app.renderer.resize(w, h);
+      app.renderer.resize(strip.clientWidth, strip.clientHeight);
       for (var i = 0; i < models.length; i++) {
+        var m = models[i];
+        if (!m) continue;
         var cell = cells[i].getBoundingClientRect();
         var cw = cell.width, ch = cell.height;
-        var m = models[i];
         var s = Math.min(cw / m.internalModel.originalWidth,
                          ch / m.internalModel.originalHeight) * 0.90;
         m.__baseScale = s;
         m.__baseY = cell.top - stripRect.top + ch - 8;
-        m.__offsetY = cell.top - stripRect.top;
         m.scale.set(s);
         m.position.set(cell.left - stripRect.left + cw / 2, m.__baseY);
       }
     }
 
-    Promise.all([
-      PIXI.live2d.Live2DModel.from(MODEL_URL, { autoInteract: false }),
-      PIXI.live2d.Live2DModel.from(MODEL_URL, { autoInteract: false })
-    ]).then(function (loaded) {
-      loaded.forEach(function (m, i) {
+    function loadModel(index) {
+      return PIXI.live2d.Live2DModel.from(MODEL_URL, { autoInteract: false }).then(function (m) {
         m.anchor.set(0.5, 1);
         app.stage.addChild(m);
-        models.push(m);
-        m.internalModel.on('beforeModelUpdate', function () {
-          var cell = cells[i].getBoundingClientRect();
-          apply(m, states[i], cell.width, cell.height);
-        });
+        models[index] = m;
+        m.internalModel.on('beforeModelUpdate', function () { apply(m, states[index]); });
+        cells[index].classList.add('is-loaded');
+        layout();
+        return m;
       });
-      layout();
+    }
+
+    // 第一只先出画面，第二只等第一只挂上去之后再排队
+    loadModel(0).then(function () {
+      strip.classList.add('is-ready');
+      window.__readyAt = Math.round(performance.now());
       window.addEventListener('resize', layout);
       if (window.ResizeObserver) new ResizeObserver(layout).observe(strip);
-      strip.classList.add('is-ready');
 
       var last = performance.now();
       app.ticker.add(function () {
@@ -179,6 +180,12 @@
         step(states[0], dt);
         step(states[1], dt);
       });
+
+      setTimeout(function () {
+        loadModel(1).then(function () {
+          window.__readyBothAt = Math.round(performance.now());
+        }).catch(function () { /* 第二只失败不影响首屏 */ });
+      }, 120);
     }).catch(function (err) {
       strip.classList.add('is-error');
       var p = document.createElement('p');
